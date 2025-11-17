@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# --- Configuration ---
+# 1. Directory to backup
+SOURCE_DIR="/home/user/Documents/MyProject"
+# 2. Destination directory for the backup
+DEST_DIR="/home/user/Backups/Projects"
+# ---------------------
+
+# Create the destination directory if it doesn't exist
+mkdir -p "$DEST_DIR"
+
+# 1. Create a detailed timestamp: YYYY-MM-DD_HHMMSS
+TIMESTAMP=$(date +%Y-%m-%d_%H%M%S)
+
+# 2. Define the archive filename with the timestamp and hostname
+ARCHIVE_FILE="project_backup_$HOSTNAME_$TIMESTAMP.tar.gz"
+
+echo "=================================================="
+echo "Starting backup of $SOURCE_DIR"
+echo "Target file: $ARCHIVE_FILE"
+echo "Destination: $DEST_DIR"
+echo "=================================================="
+
+# 3. Create the compressed tarball
+# -c: create, -z: compress with gzip, -v: verbose, -f: filename
+tar -czf "$DEST_DIR/$ARCHIVE_FILE" -C "$(dirname "$SOURCE_DIR")" "$(basename "$SOURCE_DIR")"
+
+# 4. Check the exit status of the tar command
+if [ $? -eq 0 ]; then
+    echo "Backup successful! Details:"
+    # List the created file with human-readable size
+    ls -lh "$DEST_DIR/$ARCHIVE_FILE"
+else
+    echo "ERROR: Backup failed! Check source and destination paths."
+fi

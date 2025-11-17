@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# --- Configuration ---
+# 1. The URL of the file to download
+DOWNLOAD_URL="http://example.com/software-package-v1.0.tar.gz"
+# 2. The desired local filename
+LOCAL_FILENAME="package_latest.tar.gz"
+# 3. The destination folder
+DEST_PATH="/home/user/Downloads"
+# ---------------------
+
+echo "Starting download from $DOWNLOAD_URL"
+
+# Create destination directory if needed
+mkdir -p "$DEST_PATH"
+
+# Download the file
+# -O: output document, used to save the file with a specific name/path
+wget -O "$DEST_PATH/$LOCAL_FILENAME" "$DOWNLOAD_URL"
+
+if [ $? -eq 0 ]; then
+    echo "Download successful! File saved as: $DEST_PATH/$LOCAL_FILENAME"
+    ls -lh "$DEST_PATH/$LOCAL_FILENAME"
+else
+    echo "ERROR: Download failed! Check the URL and network connection."
+fi

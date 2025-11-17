@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# --- Configuration ---
+LOG_DIR="/home/user/Logs/Performance"
+INTERVAL=10   # Log every 10 seconds
+DURATION=60   # Run for 60 seconds (6 iterations)
+# ---------------------
+
+# Create the log directory and filename
+mkdir -p "$LOG_DIR"
+LOGFILE="$LOG_DIR/system_usage_$(date +%Y%m%d_%H%M%S).csv"
+COUNT=0
+
+# Create the header for the CSV file
+echo "Timestamp,CPU_Usage_Idle_%,Memory_Total_MB,Memory_Used_MB,Memory_Free_MB" > "$LOGFILE"
+
+echo "Logging system usage every $INTERVAL seconds for $DURATION seconds to $LOGFILE..."
+
+while [ $COUNT -lt $((DURATION / INTERVAL)) ]; do
+    # Get current time
+    TIME=$(date +%H:%M:%S)
+
+    # Get CPU Idle % using 'top'
+    # Grabs the 5th field (idle %) from the Cpu(s) line
+    # Note: Requires 'top' which is available on all modern Linux systems
+    CPU_IDLE=$(top -bn1 | grep "Cpu(s)" | awk '{print $5}' | cut -d ',' -f 1)
+    
+    # Get Memory usage in MB using 'free -m'
+    # Grabs Total, Used, and Free memory from the second line (Mem)
+    MEM_INFO=$(free -m | grep Mem | awk '{print $2","$3","$4}')
+
+    # Log the data to the CSV file
+    echo "$TIME,$CPU_IDLE,$MEM_INFO" >> "$LOGFILE"
+    
+    # Wait for the next interval
+    sleep $INTERVAL
+    
+    COUNT=$((COUNT + 1))
+done
+
+echo "Monitoring complete. Data saved to $LOGFILE"
